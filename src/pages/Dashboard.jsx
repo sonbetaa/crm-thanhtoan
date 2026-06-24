@@ -37,13 +37,12 @@ export default function Dashboard({ goTo }) {
       <div className="card">
         <div className="card-body">
           <div className="empty">
-            <div className="ico">👋</div>
             <h3 style={{ marginBottom: 8 }}>Chào mừng đến với Thu Phí Pro</h3>
             <p style={{ marginBottom: 20 }}>
               Phần mềm giúp bạn quản lý hoá đơn định kỳ, nhắc lịch thanh toán và tạo mã VietQR thu tiền tự động.
             </p>
             <button className="btn btn-primary" onClick={seedDemo}>
-              ✨ Nạp dữ liệu mẫu để dùng thử
+              Nạp dữ liệu mẫu để dùng thử
             </button>
           </div>
         </div>
@@ -55,20 +54,20 @@ export default function Dashboard({ goTo }) {
     <>
       <div className="stat-grid">
         <div className="stat-card">
-          <div className="label">👥 Khách hàng</div>
+          <div className="label">Khách hàng</div>
           <div className="value">{stats.customers}</div>
         </div>
         <div className="stat-card">
-          <div className="label">💰 Tổng công nợ chưa thu</div>
+          <div className="label">Tổng công nợ chưa thu</div>
           <div className="value">{formatVND(stats.outstanding)}</div>
         </div>
         <div className="stat-card">
-          <div className="label">⏰ Sắp đến hạn (7 ngày)</div>
+          <div className="label">Sắp đến hạn (7 ngày)</div>
           <div className="value amber">{stats.dueSoonCount}</div>
           <div className="t-muted">{formatVND(stats.dueSoonAmount)}</div>
         </div>
         <div className="stat-card">
-          <div className="label">🚨 Quá hạn</div>
+          <div className="label">Quá hạn</div>
           <div className="value red">{stats.overdueCount}</div>
           <div className="t-muted">{formatVND(stats.overdueAmount)}</div>
         </div>
@@ -83,7 +82,7 @@ export default function Dashboard({ goTo }) {
         </div>
         <div className="card-body tight">
           {upcoming.length === 0 ? (
-            <div className="empty">🎉 Không còn khoản nào chưa thanh toán.</div>
+            <div className="empty">Không còn khoản nào chưa thanh toán.</div>
           ) : (
             <table>
               <thead>

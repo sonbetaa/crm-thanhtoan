@@ -52,10 +52,10 @@ export function buildReminderCard({ companyName, items }) {
   const line = (i) => {
     const when =
       i.daysLeft < 0
-        ? `🔴 Quá hạn ${Math.abs(i.daysLeft)} ngày`
+        ? `Quá hạn ${Math.abs(i.daysLeft)} ngày`
         : i.daysLeft === 0
-        ? '🟠 Đến hạn hôm nay'
-        : `🟡 Còn ${i.daysLeft} ngày`
+        ? 'Đến hạn hôm nay'
+        : `Còn ${i.daysLeft} ngày`
     return (
       `**${i.customerName}** — ${i.title}\n` +
       `Số tiền: **${VND(i.amount)}** · Hạn: ${fmtDate(i.dueDate)} · ${when}` +
@@ -75,12 +75,12 @@ export function buildReminderCard({ companyName, items }) {
   ]
 
   if (overdue.length) {
-    elements.push({ tag: 'div', text: { tag: 'lark_md', content: `🚨 **QUÁ HẠN (${overdue.length})**` } })
+    elements.push({ tag: 'div', text: { tag: 'lark_md', content: `**QUÁ HẠN (${overdue.length})**` } })
     overdue.forEach((i) => elements.push({ tag: 'div', text: { tag: 'lark_md', content: line(i) } }))
     if (dueSoon.length) elements.push({ tag: 'hr' })
   }
   if (dueSoon.length) {
-    elements.push({ tag: 'div', text: { tag: 'lark_md', content: `⏰ **SẮP ĐẾN HẠN (${dueSoon.length})**` } })
+    elements.push({ tag: 'div', text: { tag: 'lark_md', content: `**SẮP ĐẾN HẠN (${dueSoon.length})**` } })
     dueSoon.forEach((i) => elements.push({ tag: 'div', text: { tag: 'lark_md', content: line(i) } }))
   }
 
@@ -95,7 +95,7 @@ export function buildReminderCard({ companyName, items }) {
     card: {
       config: { wide_screen_mode: true },
       header: {
-        title: { tag: 'plain_text', content: '🔔 Nhắc lịch thanh toán' },
+        title: { tag: 'plain_text', content: 'Nhắc lịch thanh toán' },
         template: overdue.length ? 'red' : 'orange',
       },
       elements,
@@ -110,7 +110,7 @@ export function buildTestMessage(companyName) {
     card: {
       config: { wide_screen_mode: true },
       header: {
-        title: { tag: 'plain_text', content: '✅ Kết nối Lark thành công' },
+        title: { tag: 'plain_text', content: 'Kết nối Lark thành công' },
         template: 'green',
       },
       elements: [

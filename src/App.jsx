@@ -9,12 +9,12 @@ import BankAccounts from './pages/BankAccounts.jsx'
 import Settings from './pages/Settings.jsx'
 
 const NAV = [
-  { id: 'dashboard', icon: '📊', label: 'Tổng quan', group: 'CHÍNH' },
-  { id: 'customers', icon: '👥', label: 'Khách hàng', group: 'CHÍNH' },
-  { id: 'invoices', icon: '🧾', label: 'Hoá đơn', group: 'CHÍNH' },
-  { id: 'reminders', icon: '🔔', label: 'Nhắc lịch thanh toán', group: 'CHÍNH' },
-  { id: 'banks', icon: '🏦', label: 'Tài khoản & VietQR', group: 'HỆ THỐNG' },
-  { id: 'settings', icon: '⚙️', label: 'Cài đặt', group: 'HỆ THỐNG' },
+  { id: 'dashboard', label: 'Tổng quan', group: 'CHÍNH' },
+  { id: 'customers', label: 'Khách hàng', group: 'CHÍNH' },
+  { id: 'invoices', label: 'Hoá đơn', group: 'CHÍNH' },
+  { id: 'reminders', label: 'Nhắc lịch thanh toán', group: 'CHÍNH' },
+  { id: 'banks', label: 'Tài khoản & VietQR', group: 'HỆ THỐNG' },
+  { id: 'settings', label: 'Cài đặt', group: 'HỆ THỐNG' },
 ]
 
 const TITLES = {
@@ -43,7 +43,7 @@ export default function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <div className="logo">💳</div>
+          <div className="logo">TP</div>
           <div>
             <h1>Thu Phí Pro</h1>
             <p>Nhắc lịch &amp; VietQR</p>
@@ -59,7 +59,6 @@ export default function App() {
                   className={'nav-item' + (page === n.id ? ' active' : '')}
                   onClick={() => setPage(n.id)}
                 >
-                  <span className="icon">{n.icon}</span>
                   <span>{n.label}</span>
                   {n.id === 'reminders' && overdueCount > 0 && (
                     <span className="badge">{overdueCount}</span>

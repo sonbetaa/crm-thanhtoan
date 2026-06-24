@@ -36,14 +36,13 @@ export default function BankAccounts() {
           Khai báo tài khoản ngân hàng để hệ thống <b>tự sinh mã VietQR</b> cho từng hoá đơn.
           Khách quét QR là chuyển khoản đúng số tiền &amp; nội dung.
         </div>
-        <button className="btn btn-primary" onClick={() => setModal({ ...EMPTY })}>➕ Thêm tài khoản</button>
+        <button className="btn btn-primary" onClick={() => setModal({ ...EMPTY })}>Thêm tài khoản</button>
       </div>
 
       {data.bankAccounts.length === 0 ? (
         <div className="card">
           <div className="card-body">
             <div className="empty">
-              <div className="ico">🏦</div>
               Chưa có tài khoản ngân hàng nào. Thêm tài khoản để tạo mã QR thu tiền.
             </div>
           </div>

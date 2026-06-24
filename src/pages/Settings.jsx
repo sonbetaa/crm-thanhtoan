@@ -26,9 +26,9 @@ export default function Settings() {
     setBusy('test'); setMsg(null)
     try {
       const r = await sendTest(s)
-      setMsg({ ok: r.ok, text: r.ok ? '✅ Đã gửi tin nhắn test, kiểm tra nhóm Lark của bạn.' : '❌ ' + (r.message || 'Gửi thất bại.') })
+      setMsg({ ok: r.ok, text: r.ok ? 'Đã gửi tin nhắn test, kiểm tra nhóm Lark của bạn.' : (r.message || 'Gửi thất bại.') })
     } catch {
-      setMsg({ ok: false, text: '❌ Không kết nối được server. Đảm bảo backend đang chạy.' })
+      setMsg({ ok: false, text: 'Không kết nối được server. Đảm bảo backend đang chạy.' })
     }
     setBusy(''); refreshHealth()
   }
@@ -37,9 +37,9 @@ export default function Settings() {
     setBusy('run'); setMsg(null)
     try {
       const r = await runRemindersNow(s, true)
-      setMsg({ ok: r.ok, text: (r.ok ? '✅ ' : '❌ ') + (r.message || '') })
+      setMsg({ ok: r.ok, text: r.message || '' })
     } catch {
-      setMsg({ ok: false, text: '❌ Không kết nối được server.' })
+      setMsg({ ok: false, text: 'Không kết nối được server.' })
     }
     setBusy(''); refreshHealth()
   }
@@ -86,7 +86,7 @@ export default function Settings() {
       {/* ---- Tích hợp Lark ---- */}
       <div className="card">
         <div className="card-head">
-          <h3>🔔 Nhắc tự động qua Lark</h3>
+          <h3>Nhắc tự động qua Lark</h3>
           <span className={'badge-status ' + (health ? 's-paid' : 's-overdue')}>
             {health ? 'Server đang chạy' : 'Server chưa kết nối'}
           </span>
@@ -149,12 +149,12 @@ export default function Settings() {
           )}
 
           <div className="flex" style={{ marginTop: 16, flexWrap: 'wrap' }}>
-            <button className="btn" onClick={refreshHealth}>🔄 Kiểm tra server</button>
+            <button className="btn" onClick={refreshHealth}>Kiểm tra server</button>
             <button className="btn btn-primary" disabled={busy === 'test'} onClick={doTest}>
-              {busy === 'test' ? 'Đang gửi...' : '📨 Gửi tin nhắn thử'}
+              {busy === 'test' ? 'Đang gửi...' : 'Gửi tin nhắn thử'}
             </button>
             <button className="btn btn-success" disabled={busy === 'run'} onClick={doRunNow}>
-              {busy === 'run' ? 'Đang gửi...' : '🔔 Gửi nhắc ngay'}
+              {busy === 'run' ? 'Đang gửi...' : 'Gửi nhắc ngay'}
             </button>
           </div>
 
@@ -175,12 +175,12 @@ export default function Settings() {
             Dữ liệu lưu cục bộ trên trình duyệt (localStorage) và được đồng bộ lên server để phục vụ nhắc tự động.
           </p>
           <div className="flex">
-            <button className="btn" onClick={seedDemo}>✨ Nạp dữ liệu mẫu</button>
+            <button className="btn" onClick={seedDemo}>Nạp dữ liệu mẫu</button>
             <button
               className="btn btn-danger"
               onClick={() => window.confirm('Xoá toàn bộ dữ liệu? Hành động không thể hoàn tác.') && clearAll()}
             >
-              🗑️ Xoá toàn bộ dữ liệu
+              Xoá toàn bộ dữ liệu
             </button>
           </div>
         </div>

@@ -32,12 +32,12 @@ export default function Customers() {
       <div className="toolbar">
         <input
           className="search-input"
-          placeholder="🔍 Tìm theo tên, SĐT, email..."
+          placeholder="Tìm theo tên, SĐT, email..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
         <button className="btn btn-primary" onClick={() => setModal({ ...EMPTY })}>
-          ➕ Thêm khách hàng
+          Thêm khách hàng
         </button>
       </div>
 
@@ -45,7 +45,6 @@ export default function Customers() {
         <div className="card-body tight">
           {list.length === 0 ? (
             <div className="empty">
-              <div className="ico">👥</div>
               Chưa có khách hàng. Bấm “Thêm khách hàng” để bắt đầu.
             </div>
           ) : (

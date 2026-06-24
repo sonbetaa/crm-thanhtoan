@@ -195,6 +195,6 @@ cron.schedule(
 
 load()
 app.listen(PORT, () => {
-  console.log(`✅ Server nhắc thanh toán chạy tại http://localhost:${PORT} (TZ: ${TZ})`)
+  console.log(`Server nhắc thanh toán chạy tại http://localhost:${PORT} (TZ: ${TZ})`)
   console.log(`   Giờ gửi nhắc: ${state.lark.sendTime} · Lark: ${state.lark.enabled ? 'BẬT' : 'TẮT'}`)
 })

@@ -46,12 +46,12 @@ export default function Reminders() {
     }
   }
 
-  const Section = ({ title, items, cls, icon }) => {
+  const Section = ({ title, items, cls }) => {
     if (items.length === 0) return null
     return (
       <div className="card">
         <div className="card-head">
-          <h3>{icon} {title} <span className="tag" style={{ marginLeft: 6 }}>{items.length}</span></h3>
+          <h3>{title} <span className="tag" style={{ marginLeft: 6 }}>{items.length}</span></h3>
           <div className="t-muted">{formatVND(items.reduce((s, i) => s + Number(i.amount || 0), 0))}</div>
         </div>
         <div className="card-body tight">
@@ -78,8 +78,8 @@ export default function Reminders() {
                     </td>
                     <td>
                       <div className="row-actions">
-                        <button className="btn btn-sm" onClick={() => copyMessage(inv)}>📋 Copy lời nhắc</button>
-                        <button className="btn btn-sm btn-success" onClick={() => markPaid(inv.id)}>✓ Đã thu</button>
+                        <button className="btn btn-sm" onClick={() => copyMessage(inv)}>Copy lời nhắc</button>
+                        <button className="btn btn-sm btn-success" onClick={() => markPaid(inv.id)}>Đã thu</button>
                       </div>
                     </td>
                   </tr>
@@ -98,8 +98,7 @@ export default function Reminders() {
       <div className="card">
         <div className="card-body">
           <div className="empty">
-            <div className="ico">🎉</div>
-            Tuyệt vời! Không có khoản nào cần nhắc thanh toán.
+            Không có khoản nào cần nhắc thanh toán.
           </div>
         </div>
       </div>
@@ -108,9 +107,9 @@ export default function Reminders() {
 
   return (
     <>
-      <Section title="Đã quá hạn" items={groups.overdue} icon="🚨" cls={{ background: 'var(--red-bg)', color: 'var(--red)' }} />
-      <Section title="Sắp đến hạn (trong 7 ngày)" items={groups.dueSoon} icon="⏰" cls={{ background: 'var(--amber-bg)', color: 'var(--amber)' }} />
-      <Section title="Khoản thu sắp tới" items={groups.later} icon="📅" cls={{}} />
+      <Section title="Đã quá hạn" items={groups.overdue} cls={{ background: 'var(--red-bg)', color: 'var(--red)' }} />
+      <Section title="Sắp đến hạn (trong 7 ngày)" items={groups.dueSoon} cls={{ background: 'var(--amber-bg)', color: 'var(--amber)' }} />
+      <Section title="Khoản thu sắp tới" items={groups.later} cls={{}} />
     </>
   )
 }

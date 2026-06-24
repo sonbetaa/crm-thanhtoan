@@ -51,14 +51,13 @@ export default function Invoices() {
           <option value="paid">Đã thanh toán</option>
         </select>
         <div style={{ flex: 1 }} />
-        <button className="btn btn-primary" onClick={openNew}>➕ Tạo hoá đơn</button>
+        <button className="btn btn-primary" onClick={openNew}>Tạo hoá đơn</button>
       </div>
 
       <div className="card">
         <div className="card-body tight">
           {list.length === 0 ? (
             <div className="empty">
-              <div className="ico">🧾</div>
               Chưa có hoá đơn nào.
             </div>
           ) : (
@@ -93,7 +92,7 @@ export default function Invoices() {
                       </td>
                       <td>
                         {inv.recurring ? (
-                          <span className="tag">🔁 {inv.cycleMonths === 12 ? 'Hằng năm' : inv.cycleMonths + ' tháng'}</span>
+                          <span className="tag">{inv.cycleMonths === 12 ? 'Hằng năm' : inv.cycleMonths + ' tháng'}</span>
                         ) : (
                           <span className="tag">1 lần</span>
                         )}
@@ -104,7 +103,7 @@ export default function Invoices() {
                           <button className="btn btn-sm" onClick={() => setQrInvoice(inv)}>QR</button>
                           {!inv.paid && (
                             <button className="btn btn-sm btn-success" onClick={() => markPaid(inv.id)}>
-                              ✓ Đã thu
+                              Đã thu
                             </button>
                           )}
                           <button className="btn btn-sm" onClick={() => setModal({ id: inv.id, ...inv })}>Sửa</button>
@@ -221,7 +220,7 @@ function InvoiceQRModal({ invoice, onClose }) {
       footer={<button className="btn btn-primary" onClick={onClose}>Đóng</button>}>
       {banks.length === 0 ? (
         <div className="empty">
-          🏦 Chưa có tài khoản ngân hàng. Vào mục “Tài khoản &amp; VietQR” để thêm.
+          Chưa có tài khoản ngân hàng. Vào mục “Tài khoản &amp; VietQR” để thêm.
         </div>
       ) : (
         <>
