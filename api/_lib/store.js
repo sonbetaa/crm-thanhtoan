@@ -29,7 +29,9 @@ const useKV = !!(KV.url && KV.token)
 const onVercel = !!process.env.VERCEL
 
 export const DEFAULT_STATE = {
-  snapshot: { customers: [], invoices: [] },
+  snapshot: { customers: [], invoices: [], bankAccounts: [] },
+  defaultBankId: null,
+  baseUrl: '', // origin của app (frontend gửi lên) để dựng link ảnh QR
   lark: { enabled: false, webhookUrl: '', secret: '', sendTime: '08:00' },
   companyName: 'Công ty của tôi',
   reminderDaysBefore: 3,

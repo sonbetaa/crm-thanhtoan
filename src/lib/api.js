@@ -13,7 +13,13 @@ export async function syncToBackend(data) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        data: { customers: data.customers, invoices: data.invoices },
+        data: {
+          customers: data.customers,
+          invoices: data.invoices,
+          bankAccounts: data.bankAccounts,
+        },
+        defaultBankId: s.defaultBankId,
+        baseUrl: typeof window !== 'undefined' ? window.location.origin : '',
         lark: s.lark,
         companyName: s.companyName,
         reminderDaysBefore: s.reminderDaysBefore,

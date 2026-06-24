@@ -46,6 +46,7 @@ export function collectDue(state) {
         amount: inv.amount,
         dueDate: inv.dueDate,
         daysLeft: inv.daysLeft,
+        message: inv.message || inv.title || '',
         customerName: c.name || 'Khách hàng',
         phone: c.phone || '',
       }
@@ -73,7 +74,12 @@ export async function runReminders(state, force = false) {
     return { state: { ...state, lastResult: result }, result }
   }
 
-  const card = buildReminderCard({ companyName, items })
+  // Tài khoản nhận tiền để dựng mã QR (mặc định hoặc tài khoản đầu tiên).
+  const banks = state.snapshot?.bankAccounts || []
+  const bank = banks.find((b) => b.id === state.defaultBankId) || banks[0] || null
+  const baseUrl = state.baseUrl || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '')
+
+  const card = buildReminderCard({ companyName, items, bank, baseUrl })
   const res = await sendToLark(lark.webhookUrl, card, lark.secret)
 
   const notified = { ...state.notified }

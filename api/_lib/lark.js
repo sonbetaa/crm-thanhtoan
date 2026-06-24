@@ -43,8 +43,20 @@ const VND = (n) => Number(n || 0).toLocaleString('vi-VN') + ' ₫'
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
+// Link ảnh mã QR (do /api/qr tạo) cho 1 khoản — cần có tài khoản ngân hàng + baseUrl.
+function qrUrl(baseUrl, bank, item) {
+  if (!baseUrl || !bank?.bankBin || !bank?.accountNo) return ''
+  const p = new URLSearchParams({
+    bin: bank.bankBin,
+    acc: bank.accountNo,
+    amount: String(item.amount || ''),
+    msg: item.message || item.title || '',
+  })
+  return `${baseUrl.replace(/\/$/, '')}/api/qr?${p.toString()}`
+}
+
 // Card thông báo tổng hợp các khoản cần nhắc trong ngày.
-export function buildReminderCard({ companyName, items }) {
+export function buildReminderCard({ companyName, items, bank, baseUrl }) {
   const overdue = items.filter((i) => i.daysLeft < 0)
   const dueSoon = items.filter((i) => i.daysLeft >= 0)
   const total = items.reduce((s, i) => s + Number(i.amount || 0), 0)
@@ -56,10 +68,12 @@ export function buildReminderCard({ companyName, items }) {
         : i.daysLeft === 0
         ? 'Đến hạn hôm nay'
         : `Còn ${i.daysLeft} ngày`
+    const qr = qrUrl(baseUrl, bank, i)
     return (
       `**${i.customerName}** — ${i.title}\n` +
       `Số tiền: **${VND(i.amount)}** · Hạn: ${fmtDate(i.dueDate)} · ${when}` +
-      (i.phone ? `\nLiên hệ: ${i.phone}` : '')
+      (i.phone ? `\nLiên hệ: ${i.phone}` : '') +
+      (qr ? `\n[Mã QR thu tiền](${qr})` : '')
     )
   }
 
@@ -73,6 +87,13 @@ export function buildReminderCard({ companyName, items }) {
     },
     { tag: 'hr' },
   ]
+
+  if (!bank || !baseUrl) {
+    elements.push({
+      tag: 'note',
+      elements: [{ tag: 'plain_text', content: 'Chưa có mã QR (thiếu tài khoản ngân hàng hoặc địa chỉ app).' }],
+    })
+  }
 
   if (overdue.length) {
     elements.push({ tag: 'div', text: { tag: 'lark_md', content: `**QUÁ HẠN (${overdue.length})**` } })

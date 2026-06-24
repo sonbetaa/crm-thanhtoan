@@ -11,9 +11,11 @@ import cron from 'node-cron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import QRCode from 'qrcode'
 import { getState, saveState } from '../api/_lib/store.js'
 import { collectDue, runReminders, todayISO, TZ } from '../api/_lib/core.js'
 import { sendToLark, buildTestMessage } from '../api/_lib/lark.js'
+import { buildVietQRPayload } from '../api/_lib/vietqr.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 8787
@@ -36,12 +38,18 @@ app.get('/api/health', async (req, res) => {
 })
 
 app.post('/api/sync', async (req, res) => {
-  const { data, lark, companyName, reminderDaysBefore } = req.body || {}
+  const { data, lark, companyName, reminderDaysBefore, defaultBankId, baseUrl } = req.body || {}
   const state = await getState()
-  if (data) state.snapshot = { customers: data.customers || [], invoices: data.invoices || [] }
+  if (data) state.snapshot = {
+    customers: data.customers || [],
+    invoices: data.invoices || [],
+    bankAccounts: data.bankAccounts || [],
+  }
   if (lark) state.lark = { ...state.lark, ...lark }
   if (companyName != null) state.companyName = companyName
   if (reminderDaysBefore != null) state.reminderDaysBefore = reminderDaysBefore
+  if (defaultBankId !== undefined) state.defaultBankId = defaultBankId
+  if (baseUrl) state.baseUrl = baseUrl
   await saveState(state)
   res.json({ ok: true, dueCount: collectDue(state).length })
 })
@@ -67,6 +75,22 @@ app.post('/api/reminders/run', async (req, res) => {
     res.json(result)
   } catch (e) {
     res.status(500).json({ ok: false, message: e.message })
+  }
+})
+
+app.get('/api/qr', async (req, res) => {
+  const { bin, acc, amount, msg } = req.query || {}
+  if (!bin || !acc) return res.status(400).send('Thiếu tham số bin/acc')
+  const payload = buildVietQRPayload({
+    bankBin: String(bin), accountNo: String(acc),
+    amount: amount ? Number(amount) : undefined, message: msg ? String(msg) : '',
+  })
+  try {
+    const png = await QRCode.toBuffer(payload, { width: 420, margin: 2, errorCorrectionLevel: 'M' })
+    res.setHeader('Content-Type', 'image/png')
+    res.send(png)
+  } catch (e) {
+    res.status(500).send('Lỗi tạo QR: ' + e.message)
   }
 })
 
