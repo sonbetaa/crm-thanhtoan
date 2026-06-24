@@ -56,6 +56,27 @@ Cấu hình trong app tại **Cài đặt → Nhắc tự động qua Lark**:
 
 API chính: `POST /api/sync`, `POST /api/lark/test`, `POST /api/reminders/run`, `GET /api/health`.
 
+## Deploy lên Vercel (serverless + Cron + KV)
+
+Trên Vercel không có tiến trình chạy nền, nên phần nhắc tự động dùng:
+- **Serverless functions** trong thư mục `api/` (cùng logic với server local, ở `api/_lib/`).
+- **Vercel Cron** (`vercel.json`) gọi `GET /api/cron` mỗi ngày để gửi nhắc.
+- **Vercel KV (Redis)** để lưu dữ liệu đã đồng bộ + cấu hình (vì filesystem serverless chỉ đọc).
+
+Các bước:
+
+1. Trên Vercel: **Storage → Create → KV / Upstash for Redis**, rồi **Connect** vào project.
+   Vercel sẽ tự thêm biến môi trường `KV_REST_API_URL`, `KV_REST_API_TOKEN`
+   (hoặc `UPSTASH_REDIS_REST_URL/TOKEN` — code nhận cả hai).
+2. (Tùy chọn) Thêm env `TZ = Asia/Ho_Chi_Minh` và `CRON_SECRET` (chuỗi bất kỳ) để bảo vệ endpoint cron.
+3. **Redeploy**. Xong: app gọi `/api/...` cùng tên miền (không cần điền địa chỉ server trong Cài đặt).
+
+> **Giờ gửi trên Vercel** do `vercel.json` quyết định, không phải ô "Giờ gửi" trong app.
+> Mặc định `0 1 * * *` (UTC) = **08:00 giờ VN**. Muốn đổi giờ, sửa `schedule` trong `vercel.json`.
+> Gói **Hobby (miễn phí)** chỉ cho cron chạy **1 lần/ngày**.
+
+Vẫn có thể chạy local song song bằng `npm run dev` (express + node-cron, lưu file).
+
 ## Lưu ý về VietQR
 
 Mã QR theo chuẩn VietQR (NAPAS 247) tương thích app ngân hàng & ví điện tử tại Việt Nam. Vui lòng kiểm tra lại số tài khoản trước khi gửi cho khách. Danh sách BIN ngân hàng nằm trong `src/lib/vietqr.js`.
