@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../lib/context.jsx'
 import { findBank } from '../lib/vietqr.js'
-import { checkHealth, sendTest, runRemindersNow } from '../lib/api.js'
+import { checkHealth, sendTest, runRemindersNow, syncToBackend } from '../lib/api.js'
 
 export default function Settings() {
   const { data, updateSettings, seedDemo, clearAll } = useApp()
@@ -25,6 +25,7 @@ export default function Settings() {
     if (!s.lark.webhookUrl) return setMsg({ ok: false, text: 'Hãy nhập Webhook URL của Lark trước.' })
     setBusy('test'); setMsg(null)
     try {
+      await syncToBackend(data) // đảm bảo server có cấu hình mới nhất
       const r = await sendTest(s)
       setMsg({ ok: r.ok, text: r.ok ? 'Đã gửi tin nhắn test, kiểm tra nhóm Lark của bạn.' : (r.message || 'Gửi thất bại.') })
     } catch {
@@ -36,6 +37,7 @@ export default function Settings() {
   const doRunNow = async () => {
     setBusy('run'); setMsg(null)
     try {
+      await syncToBackend(data) // đẩy dữ liệu + cấu hình mới nhất lên KV trước
       const r = await runRemindersNow(s, true)
       setMsg({ ok: r.ok, text: r.message || '' })
     } catch {
@@ -165,9 +167,15 @@ export default function Settings() {
 
           {health && (
             <div className="t-muted" style={{ marginTop: 14, fontSize: 12.5 }}>
+              {health.store && (
+                <>Kho dữ liệu: <b>{health.store === 'kv' ? 'KV (đã kết nối)' : 'file (CHƯA có KV)'}</b> · </>
+              )}
               Múi giờ: {health.timezone} · Giờ gửi: {health.sendTime || s.lark.sendTime} ·
               {' '}Số khoản đang đến hạn: <b>{health.dueCount}</b>
               {health.lastResult && <> · Lần gửi gần nhất: {health.lastResult.message}</>}
+              {health.store === 'file' && health.kv?.relatedKeys?.length > 0 && (
+                <> · Biến KV đang có: {health.kv.relatedKeys.join(', ')}</>
+              )}
             </div>
           )}
         </div>

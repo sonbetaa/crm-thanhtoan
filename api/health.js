@@ -1,4 +1,4 @@
-import { getState, storeKind } from './_lib/store.js'
+import { getState, storeKind, kvDiagnostics } from './_lib/store.js'
 import { collectDue } from './_lib/core.js'
 
 export default async function handler(req, res) {
@@ -12,5 +12,6 @@ export default async function handler(req, res) {
     lastResult: state.lastResult,
     dueCount: collectDue(state).length,
     store: storeKind,
+    kv: kvDiagnostics(),
   })
 }
