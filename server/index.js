@@ -12,12 +12,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getState, saveState } from '../api/_lib/store.js'
-import { collectDue, runReminders, todayISO } from '../api/_lib/core.js'
+import { collectDue, runReminders, todayISO, TZ } from '../api/_lib/core.js'
 import { sendToLark, buildTestMessage } from '../api/_lib/lark.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 8787
-const TZ = process.env.TZ || 'Asia/Ho_Chi_Minh'
 
 const app = express()
 app.use(cors())

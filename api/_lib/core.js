@@ -4,7 +4,20 @@
 // ===========================================================================
 import { sendToLark, buildReminderCard } from './lark.js'
 
-const TZ = process.env.TZ || 'Asia/Ho_Chi_Minh'
+// Múi giờ cho việc tính "hôm nay" / số ngày tới hạn.
+// KHÔNG dùng process.env.TZ vì Vercel/Lambda đặt sẵn dạng ":UTC" (Intl không nhận).
+// Mặc định giờ VN; chỉnh bằng env APP_TZ nếu cần (vd Asia/Bangkok).
+function resolveTZ() {
+  const raw = (process.env.APP_TZ || 'Asia/Ho_Chi_Minh').replace(/^:/, '')
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: raw })
+    return raw
+  } catch {
+    return 'Asia/Ho_Chi_Minh'
+  }
+}
+
+export const TZ = resolveTZ()
 
 export function todayISO() {
   return new Date().toLocaleDateString('en-CA', { timeZone: TZ }) // YYYY-MM-DD
