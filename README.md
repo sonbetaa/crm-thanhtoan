@@ -7,7 +7,7 @@ Phần mềm quản lý hoá đơn định kỳ và nhắc lịch thanh toán ch
 - 📊 **Tổng quan** — công nợ chưa thu, số khoản sắp đến hạn / quá hạn.
 - 👥 **Khách hàng** — quản lý danh sách khách dùng dịch vụ.
 - 🧾 **Hoá đơn** — khoản phí định kỳ (tháng / quý / 6 tháng / năm). Đánh dấu "Đã thu" sẽ **tự sinh kỳ kế tiếp**.
-- 🔔 **Nhắc lịch thanh toán** — nhóm theo Quá hạn / Sắp đến hạn / Sắp tới; copy sẵn lời nhắc gửi Zalo/SMS/Email.
+- 🔔 **Nhắc lịch thanh toán** — nhóm theo Quá hạn / Sắp đến hạn / Sắp tới; copy sẵn lời nhắc gửi Zalo/SMS/Email; **tự đẩy webhook về Lark** hằng ngày (xem bên dưới).
 - 🏦 **Tài khoản & VietQR** — khai báo số tài khoản ngân hàng, **tự tạo mã QR** theo chuẩn NAPAS 247.
 - ⚙️ **Cài đặt** — thông tin doanh nghiệp, tài khoản nhận tiền mặc định, dữ liệu mẫu.
 
@@ -32,6 +32,36 @@ npm run preview
 ```
 
 > Lần đầu mở, bấm **"Nạp dữ liệu mẫu"** ở Tổng quan để xem demo.
+
+## 🔔 Nhắc tự động qua Lark (webhook)
+
+Để webhook được đẩy **đúng giờ kể cả khi không ai mở app**, cần chạy thêm backend ở thư mục `server/`:
+
+```bash
+cd server
+npm install
+npm start        # chạy tại http://localhost:8787
+```
+
+Backend làm gì:
+
+- Nhận dữ liệu + cấu hình từ app (frontend tự đồng bộ mỗi khi thay đổi).
+- **Cron chạy hằng ngày** vào giờ đã đặt (mặc định 08:00, múi giờ `Asia/Ho_Chi_Minh`), gom các khoản đến hạn/quá hạn và **gửi 1 thẻ thông báo (interactive card) về nhóm Lark**.
+- Gửi từ phía server nên **không vướng CORS**; hỗ trợ ký chữ ký nếu bot Lark bật bảo mật bằng *secret*.
+- Chống gửi trùng: mỗi khoản chỉ nhắc 1 lần/ngày.
+
+Cấu hình trong app tại **Cài đặt → Nhắc tự động qua Lark**:
+
+1. Tạo **Custom Bot** trong nhóm Lark: nhóm chat → *Settings → Bots → Add Bot → Custom Bot* rồi copy **Webhook URL**.
+2. Dán Webhook URL vào app, bật công tắc, chọn giờ gửi (và *Secret* nếu bot bật ký chữ ký).
+3. Bấm **Gửi tin nhắn thử** để kiểm tra, hoặc **Gửi nhắc ngay** để chạy thủ công.
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+|---|---|---|
+| `PORT` | `8787` | Cổng server |
+| `TZ` | `Asia/Ho_Chi_Minh` | Múi giờ tính giờ gửi |
+
+API chính: `POST /api/sync`, `POST /api/lark/test`, `POST /api/reminders/run`, `GET /api/health`.
 
 ## Lưu ý về VietQR
 

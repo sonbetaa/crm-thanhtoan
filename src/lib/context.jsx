@@ -1,13 +1,19 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { loadData, saveData, uid } from './store.js'
+import { syncToBackend } from './api.js'
 
 const AppContext = createContext(null)
 
 export function AppProvider({ children }) {
   const [data, setData] = useState(loadData)
+  const syncTimer = useRef(null)
 
   useEffect(() => {
     saveData(data)
+    // Đồng bộ lên server (debounce 800ms) để cron có dữ liệu mới nhất.
+    clearTimeout(syncTimer.current)
+    syncTimer.current = setTimeout(() => syncToBackend(data), 800)
+    return () => clearTimeout(syncTimer.current)
   }, [data])
 
   const api = useMemo(() => {

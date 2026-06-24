@@ -13,6 +13,13 @@ const DEFAULT_DATA = {
     companyName: 'Công ty của tôi',
     reminderDaysBefore: 3, // nhắc trước hạn N ngày
     defaultBankId: null,
+    backendUrl: 'http://localhost:8787',
+    lark: {
+      enabled: false,
+      webhookUrl: '',
+      secret: '',
+      sendTime: '08:00', // giờ server gửi nhắc hằng ngày (HH:MM)
+    },
   },
 }
 
@@ -24,7 +31,11 @@ export function loadData() {
     return {
       ...structuredClone(DEFAULT_DATA),
       ...parsed,
-      settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+      settings: {
+        ...DEFAULT_DATA.settings,
+        ...(parsed.settings || {}),
+        lark: { ...DEFAULT_DATA.settings.lark, ...((parsed.settings || {}).lark || {}) },
+      },
     }
   } catch {
     return structuredClone(DEFAULT_DATA)
