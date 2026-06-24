@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../lib/context.jsx'
 import { findBank } from '../lib/vietqr.js'
-import { checkHealth, sendTest, runRemindersNow, syncToBackend } from '../lib/api.js'
+import { checkHealth, sendTest, runRemindersNow, syncToBackend, changePassword } from '../lib/api.js'
 
 export default function Settings() {
-  const { data, updateSettings, seedDemo, clearAll } = useApp()
+  const { data, updateSettings, seedDemo, clearAll, user, logout } = useApp()
   const s = data.settings
+
+  const [pw, setPw] = useState({ old: '', neo: '' })
+  const [pwMsg, setPwMsg] = useState(null)
+  const doChangePw = async () => {
+    if (pw.neo.length < 6) return setPwMsg({ ok: false, text: 'Mật khẩu mới tối thiểu 6 ký tự.' })
+    const r = await changePassword(s, pw.old, pw.neo)
+    setPwMsg({ ok: !!r?.ok, text: r?.message || 'Lỗi.' })
+    if (r?.ok) setPw({ old: '', neo: '' })
+  }
 
   const setLark = (patch) => updateSettings({ lark: { ...s.lark, ...patch } })
 
@@ -178,6 +187,36 @@ export default function Settings() {
               )}
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <h3>Tài khoản đăng nhập</h3>
+          <span className="tag">{user}</span>
+        </div>
+        <div className="card-body">
+          <div className="form-grid">
+            <div className="field">
+              <label>Mật khẩu hiện tại</label>
+              <input type="password" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} autoComplete="current-password" />
+            </div>
+            <div className="field">
+              <label>Mật khẩu mới</label>
+              <input type="password" value={pw.neo} onChange={(e) => setPw({ ...pw, neo: e.target.value })} autoComplete="new-password" />
+            </div>
+          </div>
+          {pwMsg && (
+            <div style={{
+              marginTop: 12, padding: '10px 14px', borderRadius: 9, fontSize: 13.5,
+              background: pwMsg.ok ? 'var(--green-bg)' : 'var(--red-bg)',
+              color: pwMsg.ok ? 'var(--green)' : 'var(--red)',
+            }}>{pwMsg.text}</div>
+          )}
+          <div className="flex" style={{ marginTop: 14 }}>
+            <button className="btn btn-primary" onClick={doChangePw}>Đổi mật khẩu</button>
+            <button className="btn" onClick={logout}>Đăng xuất</button>
+          </div>
         </div>
       </div>
 

@@ -7,6 +7,7 @@ import Invoices from './pages/Invoices.jsx'
 import Reminders from './pages/Reminders.jsx'
 import BankAccounts from './pages/BankAccounts.jsx'
 import Settings from './pages/Settings.jsx'
+import Login from './pages/Login.jsx'
 
 const NAV = [
   { id: 'dashboard', label: 'Tổng quan', group: 'CHÍNH' },
@@ -28,7 +29,9 @@ const TITLES = {
 
 export default function App() {
   const [page, setPage] = useState('dashboard')
-  const { data } = useApp()
+  const { data, authed, user, logout } = useApp()
+
+  if (!authed) return <Login />
 
   // Số khoản quá hạn -> hiển thị badge ở menu Nhắc lịch
   const overdueCount = useMemo(
@@ -69,8 +72,11 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-foot">
+          <div className="flex-between" style={{ marginBottom: 8 }}>
+            <span style={{ fontWeight: 600, color: '#cbd5e1' }}>{user || 'Đăng nhập'}</span>
+            <button className="logout-btn" onClick={logout}>Đăng xuất</button>
+          </div>
           {data.settings.companyName}
-          <br />© 2026 Thu Phí Pro
         </div>
       </aside>
 

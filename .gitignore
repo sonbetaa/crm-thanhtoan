@@ -1,6 +1,7 @@
 node_modules
 server/node_modules
 server/data.json
+server/auth.json
 dist
 .vercel
 dist-ssr

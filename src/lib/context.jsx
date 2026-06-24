@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { loadData, saveData, uid } from './store.js'
-import { syncToBackend } from './api.js'
+import { syncToBackend, getToken, setToken, tokenValid, decodeToken } from './api.js'
 
 const AppContext = createContext(null)
 
@@ -8,13 +8,26 @@ export function AppProvider({ children }) {
   const [data, setData] = useState(loadData)
   const syncTimer = useRef(null)
 
+  // --- Phiên đăng nhập ---
+  const initialToken = getToken()
+  const [token, setTok] = useState(tokenValid(initialToken) ? initialToken : '')
+  const authed = !!token
+  const user = authed ? decodeToken(token)?.username || null : null
+
+  const setSession = (t) => {
+    setToken(t || '')
+    setTok(t && tokenValid(t) ? t : '')
+  }
+  const logout = () => setSession('')
+
   useEffect(() => {
     saveData(data)
+    if (!authed) return // chưa đăng nhập thì không đồng bộ lên server
     // Đồng bộ lên server (debounce 800ms) để cron có dữ liệu mới nhất.
     clearTimeout(syncTimer.current)
     syncTimer.current = setTimeout(() => syncToBackend(data), 800)
     return () => clearTimeout(syncTimer.current)
-  }, [data])
+  }, [data, authed])
 
   const api = useMemo(() => {
     // --- Khách hàng ---
@@ -117,7 +130,11 @@ export function AppProvider({ children }) {
     }
   }, [])
 
-  return <AppContext.Provider value={{ data, ...api }}>{children}</AppContext.Provider>
+  return (
+    <AppContext.Provider value={{ data, authed, user, setSession, logout, ...api }}>
+      {children}
+    </AppContext.Provider>
+  )
 }
 
 export function useApp() {

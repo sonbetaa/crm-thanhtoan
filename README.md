@@ -77,6 +77,21 @@ Các bước:
 
 Vẫn có thể chạy local song song bằng `npm run dev` (express + node-cron, lưu file).
 
+## Đăng nhập & bảo mật
+
+- Lần đầu mở app sẽ hiện màn hình **tạo tài khoản quản trị** (lưu trong KV, mật khẩu băm scrypt).
+- Phiên đăng nhập dùng token JWT (HS256), hết hạn sau 7 ngày.
+- Các API ghi dữ liệu / gửi Lark (`/api/sync`, `/api/reminders/run`, `/api/lark/test`) yêu cầu token.
+  `/api/qr` (ảnh QR) và `/api/cron` (bảo vệ bằng `CRON_SECRET`) thì không.
+- Đổi mật khẩu trong **Cài đặt → Tài khoản đăng nhập**.
+
+Env nên đặt trên Vercel:
+
+| Biến | Ý nghĩa |
+|---|---|
+| `AUTH_SECRET` | Khoá ký token phiên (**bắt buộc đổi** ở production; đổi sẽ đăng xuất mọi phiên) |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | (Tùy chọn) tài khoản khôi phục — luôn đăng nhập được, tránh khoá cứng nếu quên mật khẩu |
+
 ## Lưu ý về VietQR
 
 Mã QR theo chuẩn VietQR (NAPAS 247) tương thích app ngân hàng & ví điện tử tại Việt Nam. Vui lòng kiểm tra lại số tài khoản trước khi gửi cho khách. Danh sách BIN ngân hàng nằm trong `src/lib/vietqr.js`.

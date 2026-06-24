@@ -12,10 +12,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import QRCode from 'qrcode'
-import { getState, saveState } from '../api/_lib/store.js'
+import { getState, saveState, getAuth, saveAuth } from '../api/_lib/store.js'
 import { collectDue, runReminders, todayISO, TZ } from '../api/_lib/core.js'
 import { sendToLark, buildTestMessage } from '../api/_lib/lark.js'
 import { buildVietQRPayload } from '../api/_lib/vietqr.js'
+import {
+  authUser, checkLogin, signToken, setupRequired, hasEnvAdmin, hashPassword,
+} from '../api/_lib/auth.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 8787
@@ -23,6 +26,55 @@ const PORT = process.env.PORT || 8787
 const app = express()
 app.use(cors())
 app.use(express.json({ limit: '2mb' }))
+
+// --- Auth ---
+const requireAuth = (req, res, next) => {
+  if (!authUser(req)) return res.status(401).json({ ok: false, message: 'Chưa đăng nhập.' })
+  next()
+}
+
+app.get('/api/auth/status', async (req, res) => {
+  const auth = await getAuth()
+  const me = authUser(req)
+  res.json({ ok: true, setupRequired: setupRequired(auth), hasEnvAdmin, authed: !!me, user: me?.username || null })
+})
+
+app.post('/api/auth/login', async (req, res) => {
+  const { username, password } = req.body || {}
+  if (!username || !password) return res.status(400).json({ ok: false, message: 'Thiếu tài khoản/mật khẩu.' })
+  const auth = await getAuth()
+  const u = checkLogin(auth, username, password)
+  if (!u) return res.status(401).json({ ok: false, message: 'Sai tài khoản hoặc mật khẩu.' })
+  res.json({ ok: true, token: signToken({ username: u.username }), user: u.username })
+})
+
+app.post('/api/auth/setup', async (req, res) => {
+  const { username, password } = req.body || {}
+  if (!username || !password) return res.status(400).json({ ok: false, message: 'Thiếu tài khoản/mật khẩu.' })
+  if (String(password).length < 6) return res.status(400).json({ ok: false, message: 'Mật khẩu tối thiểu 6 ký tự.' })
+  const auth = await getAuth()
+  if (!setupRequired(auth)) return res.status(409).json({ ok: false, message: 'Đã có tài khoản.' })
+  const { salt, hash } = hashPassword(password)
+  auth.users = [{ username: String(username).trim(), salt, hash, createdAt: new Date().toISOString() }]
+  await saveAuth(auth)
+  res.json({ ok: true, token: signToken({ username: auth.users[0].username }), user: auth.users[0].username })
+})
+
+app.post('/api/auth/change-password', requireAuth, async (req, res) => {
+  const me = authUser(req)
+  const { oldPassword, newPassword } = req.body || {}
+  if (!newPassword || String(newPassword).length < 6) return res.status(400).json({ ok: false, message: 'Mật khẩu mới tối thiểu 6 ký tự.' })
+  const auth = await getAuth()
+  if (!checkLogin(auth, me.username, oldPassword)) return res.status(403).json({ ok: false, message: 'Mật khẩu hiện tại không đúng.' })
+  const { salt, hash } = hashPassword(newPassword)
+  const users = auth.users || []
+  const idx = users.findIndex((u) => u.username === me.username)
+  if (idx >= 0) users[idx] = { ...users[idx], salt, hash }
+  else users.push({ username: me.username, salt, hash, createdAt: new Date().toISOString() })
+  auth.users = users
+  await saveAuth(auth)
+  res.json({ ok: true, message: 'Đã đổi mật khẩu.' })
+})
 
 app.get('/api/health', async (req, res) => {
   const state = await getState()
@@ -37,7 +89,7 @@ app.get('/api/health', async (req, res) => {
   })
 })
 
-app.post('/api/sync', async (req, res) => {
+app.post('/api/sync', requireAuth, async (req, res) => {
   const { data, lark, companyName, reminderDaysBefore, defaultBankId, baseUrl } = req.body || {}
   const state = await getState()
   if (data) state.snapshot = {
@@ -54,7 +106,7 @@ app.post('/api/sync', async (req, res) => {
   res.json({ ok: true, dueCount: collectDue(state).length })
 })
 
-app.post('/api/lark/test', async (req, res) => {
+app.post('/api/lark/test', requireAuth, async (req, res) => {
   const state = await getState()
   const webhookUrl = req.body?.webhookUrl || state.lark.webhookUrl
   const secret = req.body?.secret ?? state.lark.secret
@@ -67,7 +119,7 @@ app.post('/api/lark/test', async (req, res) => {
   }
 })
 
-app.post('/api/reminders/run', async (req, res) => {
+app.post('/api/reminders/run', requireAuth, async (req, res) => {
   try {
     const state = await getState()
     const { state: next, result } = await runReminders(state, req.body?.force === true)

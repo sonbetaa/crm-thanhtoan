@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const KEY = 'crm-thanhtoan:state'
+const AUTH_KEY = 'crm-thanhtoan:auth'
 
 // Tự dò tên biến môi trường cho REST API của KV/Upstash/Redis (nhiều nhà cung cấp
 // đặt tên khác nhau: KV_REST_API_URL, UPSTASH_REDIS_REST_URL, ...).
@@ -86,6 +87,32 @@ export async function saveState(state) {
 }
 
 export const storeKind = useKV ? 'kv' : 'file'
+
+// --- Auth blob (tách riêng khỏi state đồng bộ) ---
+const AUTH_FILE = path.join(__dirname, '..', '..', 'server', 'auth.json')
+
+export async function getAuth() {
+  if (useKV) {
+    const k = await kv()
+    return (await k.get(AUTH_KEY)) || { users: [] }
+  }
+  try {
+    if (fs.existsSync(AUTH_FILE)) return JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8'))
+  } catch {
+    /* trả mặc định */
+  }
+  return { users: [] }
+}
+
+export async function saveAuth(auth) {
+  if (useKV) {
+    const k = await kv()
+    await k.set(AUTH_KEY, auth)
+    return
+  }
+  if (onVercel) throw new Error('Chưa kết nối kho dữ liệu KV.')
+  fs.writeFileSync(AUTH_FILE, JSON.stringify(auth, null, 2))
+}
 
 // Danh sách tên biến môi trường liên quan KV/Redis (chỉ TÊN, không lộ giá trị) — để chẩn đoán.
 export function kvDiagnostics() {

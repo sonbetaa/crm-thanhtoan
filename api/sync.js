@@ -1,8 +1,10 @@
 import { getState, saveState } from './_lib/store.js'
 import { collectDue } from './_lib/core.js'
+import { authUser } from './_lib/auth.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, message: 'Method not allowed' })
+  if (!authUser(req)) return res.status(401).json({ ok: false, message: 'Chưa đăng nhập.' })
   const { data, lark, companyName, reminderDaysBefore, defaultBankId, baseUrl } = req.body || {}
   const state = await getState()
   if (data) state.snapshot = {
