@@ -1,0 +1,21 @@
+{
+  "name": "crm-thanhtoan",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Phần mềm quản lý & nhắc lịch thanh toán cho khách hàng, tự động tạo mã VietQR",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.2"
+  }
+}
