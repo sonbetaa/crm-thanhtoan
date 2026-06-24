@@ -1,7 +1,8 @@
 // Gọi backend nhắc thanh toán. Mọi lỗi mạng được bắt để app vẫn chạy khi server tắt.
 
+// Để trống = gọi cùng origin (qua proxy của Vite khi dev, hoặc server tĩnh khi chạy thật).
 function base(settings) {
-  return (settings.backendUrl || 'http://localhost:8787').replace(/\/$/, '')
+  return (settings.backendUrl || '').replace(/\/$/, '')
 }
 
 // Đồng bộ dữ liệu + cấu hình lên server (gọi mỗi khi data đổi).

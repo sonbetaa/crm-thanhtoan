@@ -13,7 +13,7 @@ const DEFAULT_DATA = {
     companyName: 'Công ty của tôi',
     reminderDaysBefore: 3, // nhắc trước hạn N ngày
     defaultBankId: null,
-    backendUrl: 'http://localhost:8787',
+    backendUrl: '', // để trống = dùng cùng địa chỉ web (khuyến nghị)
     lark: {
       enabled: false,
       webhookUrl: '',

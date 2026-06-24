@@ -92,14 +92,22 @@ export function AppProvider({ children }) {
     const updateSettings = (patch) =>
       setData((d) => ({ ...d, settings: { ...d.settings, ...patch } }))
 
-    const seedDemo = () => setData(buildDemoData())
+    // Giữ nguyên cấu hình kết nối/Lark khi nạp mẫu hoặc xoá dữ liệu.
+    const seedDemo = () =>
+      setData((d) => ({ ...buildDemoData(), settings: { ...buildDemoData().settings, lark: d.settings.lark, backendUrl: d.settings.backendUrl } }))
     const clearAll = () =>
-      setData({
+      setData((d) => ({
         customers: [],
         invoices: [],
         bankAccounts: [],
-        settings: { companyName: 'Công ty của tôi', reminderDaysBefore: 3, defaultBankId: null },
-      })
+        settings: {
+          companyName: 'Công ty của tôi',
+          reminderDaysBefore: 3,
+          defaultBankId: null,
+          backendUrl: d.settings.backendUrl,
+          lark: d.settings.lark,
+        },
+      }))
 
     return {
       addCustomer, updateCustomer, deleteCustomer,

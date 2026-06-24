@@ -6,5 +6,9 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    proxy: {
+      // Chuyển mọi gọi /api tới backend đang chạy ở cổng 8787.
+      '/api': 'http://localhost:8787',
+    },
   },
 })

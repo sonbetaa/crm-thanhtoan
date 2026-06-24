@@ -132,7 +132,12 @@ export default function Settings() {
             </div>
             <div className="field full">
               <label>Địa chỉ server backend</label>
-              <input value={s.backendUrl} onChange={(e) => updateSettings({ backendUrl: e.target.value })} />
+              <input
+                value={s.backendUrl}
+                onChange={(e) => updateSettings({ backendUrl: e.target.value })}
+                placeholder="Để trống nếu chạy chung 1 server (khuyến nghị)"
+              />
+              <span className="hint">Chỉ điền khi backend chạy ở máy/cổng khác, ví dụ http://localhost:8787</span>
             </div>
           </div>
 

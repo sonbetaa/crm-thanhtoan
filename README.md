@@ -20,30 +20,23 @@ Phần mềm quản lý hoá đơn định kỳ và nhắc lịch thanh toán ch
 ## Chạy thử
 
 ```bash
-npm install
-npm run dev      # mở http://localhost:5173
+npm install      # cài cả frontend lẫn server (tự động)
+npm run dev      # chạy CẢ app + backend, mở http://localhost:5173
 ```
 
-Build production:
+`npm run dev` chạy đồng thời frontend (cổng 5173) và backend (cổng 8787); Vite tự proxy `/api` sang backend nên **không cần nhập địa chỉ server** trong phần Cài đặt.
+
+Chạy thật (1 tiến trình duy nhất phục vụ cả giao diện lẫn API + cron):
 
 ```bash
-npm run build
-npm run preview
+npm start        # build rồi chạy tại http://localhost:8787
 ```
 
 > Lần đầu mở, bấm **"Nạp dữ liệu mẫu"** ở Tổng quan để xem demo.
 
-## 🔔 Nhắc tự động qua Lark (webhook)
+## Nhắc tự động qua Lark (webhook)
 
-Để webhook được đẩy **đúng giờ kể cả khi không ai mở app**, cần chạy thêm backend ở thư mục `server/`:
-
-```bash
-cd server
-npm install
-npm start        # chạy tại http://localhost:8787
-```
-
-Backend làm gì:
+Backend (thư mục `server/`) tự kiểm tra hằng ngày và đẩy webhook về Lark — đã được `npm run dev` / `npm start` chạy kèm, không cần khởi động riêng. Backend làm gì:
 
 - Nhận dữ liệu + cấu hình từ app (frontend tự đồng bộ mỗi khi thay đổi).
 - **Cron chạy hằng ngày** vào giờ đã đặt (mặc định 08:00, múi giờ `Asia/Ho_Chi_Minh`), gom các khoản đến hạn/quá hạn và **gửi 1 thẻ thông báo (interactive card) về nhóm Lark**.

@@ -174,6 +174,14 @@ app.post('/api/reminders/run', async (req, res) => {
   }
 })
 
+// --- Phục vụ frontend đã build (1 tiến trình duy nhất) ----------------------
+const DIST = path.join(__dirname, '..', 'dist')
+if (fs.existsSync(DIST)) {
+  app.use(express.static(DIST))
+  // SPA fallback: mọi route không phải /api trả về index.html
+  app.get(/^\/(?!api\/).*/, (req, res) => res.sendFile(path.join(DIST, 'index.html')))
+}
+
 // --- Cron: mỗi phút kiểm tra; tới giờ sendTime thì chạy nhắc 1 lần/ngày ------
 cron.schedule(
   '* * * * *',
